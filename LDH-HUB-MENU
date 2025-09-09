@@ -1,0 +1,196 @@
+-- 📜 LDH-HUB MENU (By LDH-HUB-ROBLOX)
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hum = char:WaitForChild("Humanoid")
+local uis = game:GetService("UserInputService")
+local run = game:GetService("RunService")
+
+-- ⚡ Trạng thái các tính năng
+local wallHopActive = false
+local speedActive = false
+local highJumpActive = false
+local noclipActive = false
+local flyActive = false
+
+local hopPower = 50
+local speedValue = 80
+local jumpValue = 120
+local flySpeed = 60
+
+-- 🎨 GUI chính
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "LDH_HUB_MENU"
+gui.ResetOnSpawn = false
+
+-- 🖼️ Logo (có thể kéo)
+local logo = Instance.new("ImageButton", gui)
+logo.Size = UDim2.new(0, 60, 0, 60)
+logo.Position = UDim2.new(0.05, 0, 0.8, 0)
+logo.Image = "rbxassetid://6031075931"
+logo.BackgroundTransparency = 1
+logo.Active = true
+logo.Draggable = true
+
+-- 📌 Khung menu
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 260, 0, 330)
+frame.Position = UDim2.new(0.15, 0, 0.55, 0)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.BorderSizePixel = 0
+frame.Visible = false
+
+-- 🔖 Tiêu đề + Credit
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.Text = "🌟 LDH-HUB MENU 🌟"
+title.TextScaled = true
+title.TextColor3 = Color3.fromRGB(0, 200, 255)
+title.Font = Enum.Font.SourceSansBold
+title.BackgroundTransparency = 1
+
+local credit = Instance.new("TextLabel", frame)
+credit.Size = UDim2.new(1, 0, 0, 20)
+credit.Position = UDim2.new(0, 0, 0, 30)
+credit.Text = "By LDH-HUB-ROBLOX"
+credit.TextScaled = true
+credit.TextColor3 = Color3.fromRGB(255, 215, 0)
+credit.Font = Enum.Font.SourceSansItalic
+credit.BackgroundTransparency = 1
+
+-- ⚡ Hàm tạo nút
+local function createButton(text, posY)
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.new(1, -20, 0, 40)
+    btn.Position = UDim2.new(0, 10, 0, posY)
+    btn.Text = text
+    btn.TextScaled = true
+    btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.SourceSansBold
+    return btn
+end
+
+-- Các nút
+local wallHopBtn = createButton("BẬT WALL HOP", 60)
+local speedBtn   = createButton("BẬT SPEED HACK", 110)
+local jumpBtn    = createButton("BẬT HIGH JUMP", 160)
+local noclipBtn  = createButton("BẬT NOCLIP", 210)
+local flyBtn     = createButton("BẬT FLY", 260)
+
+-- ⚡ Toggle menu bằng logo
+logo.MouseButton1Click:Connect(function()
+    frame.Visible = not frame.Visible
+end)
+
+-- 🎮 Wall Hop
+wallHopBtn.MouseButton1Click:Connect(function()
+    wallHopActive = not wallHopActive
+    if wallHopActive then
+        wallHopBtn.Text = "ĐANG BẬT WALL HOP ✅"
+        wallHopBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+    else
+        wallHopBtn.Text = "BẬT WALL HOP"
+        wallHopBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    end
+end)
+
+uis.InputBegan:Connect(function(input)
+    if wallHopActive and input.KeyCode == Enum.KeyCode.Space then
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if root then
+            local ray = Ray.new(root.Position, root.CFrame.LookVector * 2)
+            local part, pos = workspace:FindPartOnRay(ray, char)
+            if part then
+                hum:ChangeState(Enum.HumanoidStateType.Jumping)
+                root.Velocity = Vector3.new(root.Velocity.X, hopPower, root.Velocity.Z)
+            end
+        end
+    end
+end)
+
+-- 🎮 Speed Hack
+speedBtn.MouseButton1Click:Connect(function()
+    speedActive = not speedActive
+    if speedActive then
+        hum.WalkSpeed = speedValue
+        speedBtn.Text = "ĐANG BẬT SPEED ✅"
+        speedBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+    else
+        hum.WalkSpeed = 16
+        speedBtn.Text = "BẬT SPEED HACK"
+        speedBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    end
+end)
+
+-- 🎮 High Jump
+jumpBtn.MouseButton1Click:Connect(function()
+    highJumpActive = not highJumpActive
+    if highJumpActive then
+        hum.JumpPower = jumpValue
+        jumpBtn.Text = "ĐANG BẬT HIGH JUMP ✅"
+        jumpBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+    else
+        hum.JumpPower = 50
+        jumpBtn.Text = "BẬT HIGH JUMP"
+        jumpBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    end
+end)
+
+-- 🎮 NoClip
+run.Stepped:Connect(function()
+    if noclipActive and char then
+        for _, part in pairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
+
+noclipBtn.MouseButton1Click:Connect(function()
+    noclipActive = not noclipActive
+    if noclipActive then
+        noclipBtn.Text = "ĐANG BẬT NOCLIP ✅"
+        noclipBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+    else
+        noclipBtn.Text = "BẬT NOCLIP"
+        noclipBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    end
+end)
+
+-- 🎮 Fly
+local bodyVel, bodyGyro
+
+flyBtn.MouseButton1Click:Connect(function()
+    flyActive = not flyActive
+    local root = char:FindFirstChild("HumanoidRootPart")
+
+    if flyActive and root then
+        bodyVel = Instance.new("BodyVelocity")
+        bodyVel.Velocity = Vector3.new(0,0,0)
+        bodyVel.MaxForce = Vector3.new(1e5,1e5,1e5)
+        bodyVel.Parent = root
+
+        bodyGyro = Instance.new("BodyGyro")
+        bodyGyro.MaxTorque = Vector3.new(1e5,1e5,1e5)
+        bodyGyro.P = 1e4
+        bodyGyro.CFrame = root.CFrame
+        bodyGyro.Parent = root
+
+        flyBtn.Text = "ĐANG BẬT FLY ✅"
+        flyBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+
+        run.RenderStepped:Connect(function()
+            if flyActive and root then
+                local moveDir = hum.MoveDirection
+                bodyVel.Velocity = (moveDir * flySpeed) + Vector3.new(0, hum.Jump and flySpeed or 0, 0)
+                bodyGyro.CFrame = workspace.CurrentCamera.CFrame
+            end
+        end)
+    else
+        if bodyVel then bodyVel:Destroy() end
+        if bodyGyro then bodyGyro:Destroy() end
+        flyBtn.Text = "BẬT FLY"
+        flyBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    end
+end)
